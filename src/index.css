@@ -1,0 +1,355 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap');
+
+:root {
+  --bg-color: #0f111a;
+  --panel-bg: rgba(20, 24, 36, 0.7);
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --road-color: #1e222d;
+  --road-marking: #4a5568;
+  --zone-color: rgba(59, 130, 246, 0.2);
+  --zone-border: rgba(59, 130, 246, 0.5);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  
+  --light-red: #ef4444;
+  --light-yellow: #f59e0b;
+  --light-green: #10b981;
+  --light-off: #334155;
+  
+  --glow-red: 0 0 25px 8px rgba(239, 68, 68, 0.9);
+  --glow-yellow: 0 0 25px 8px rgba(245, 158, 11, 0.9);
+  --glow-green: 0 0 25px 8px rgba(16, 185, 129, 0.9);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* Layout */
+.app-container {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  width: 100vw;
+  position: relative;
+}
+
+.sidebar {
+  width: 320px;
+  height: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  z-index: 10;
+}
+
+.simulation-area {
+  flex: 1;
+  min-width: 650px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  overflow: visible;
+}
+
+/* Intersection Layout */
+.intersection {
+  width: 600px;
+  height: 600px;
+  position: relative;
+  transform: rotate(0deg);
+}
+
+.road {
+  position: absolute;
+  background-color: var(--road-color);
+}
+
+.road-v {
+  width: 160px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 2px solid var(--road-marking);
+  border-right: 2px solid var(--road-marking);
+}
+
+.road-h {
+  width: 100%;
+  height: 160px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 2px solid var(--road-marking);
+  border-bottom: 2px solid var(--road-marking);
+}
+
+.center-box {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--road-color);
+  z-index: 2;
+}
+
+/* Lane Dividers */
+.solid-divider-v {
+  position: absolute;
+  width: 4px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #f59e0b;
+}
+
+.dashed-divider-v {
+  position: absolute;
+  width: 2px;
+  height: 100%;
+  background-image: linear-gradient(to bottom, transparent 50%, rgba(255,255,255,0.2) 50%);
+  background-size: 100% 40px;
+}
+.dashed-v-left { left: calc(50% - 40px); }
+.dashed-v-right { left: calc(50% + 40px); }
+
+.solid-divider-h {
+  position: absolute;
+  width: 100%;
+  height: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #f59e0b;
+}
+
+.dashed-divider-h {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background-image: linear-gradient(to right, transparent 50%, rgba(255,255,255,0.2) 50%);
+  background-size: 40px 100%;
+}
+.dashed-h-top { top: calc(50% - 40px); }
+.dashed-h-bottom { top: calc(50% + 40px); }
+
+/* Sensor Zones */
+.sensor-zone {
+  position: absolute;
+  background-color: var(--zone-color);
+  border: 1px dashed var(--zone-border);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.sensor-zone.active {
+  background-color: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: rgba(245, 158, 11, 0.8);
+}
+
+/* Zones positioning */
+.zone-north { width: 80px; height: 220px; top: 0; left: 220px; }
+.zone-south { width: 80px; height: 220px; bottom: 0; left: 300px; }
+.zone-east { width: 220px; height: 80px; right: 0; top: 220px; }
+.zone-west { width: 220px; height: 80px; left: 0; top: 300px; }
+
+/* Traffic Lights */
+.traffic-light-container {
+  position: absolute;
+  background: #0a0a0a;
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  gap: 8px;
+  border: 3px solid #222;
+  z-index: 10;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.8);
+}
+
+.traffic-light-container.vertical {
+  flex-direction: column;
+}
+
+.traffic-light-container.horizontal {
+  flex-direction: row;
+}
+
+.light-north { top: 140px; left: 244px; }
+.light-south { bottom: 140px; left: 244px; }
+.light-east { top: 244px; right: 140px; }
+.light-west { top: 244px; left: 140px; }
+
+.bulb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #1a1a1a;
+  border: 2px solid #000;
+  transition: all 0.3s ease;
+}
+
+.bulb.red { background-color: var(--light-red); box-shadow: var(--glow-red); }
+.bulb.yellow { background-color: var(--light-yellow); box-shadow: var(--glow-yellow); }
+.bulb.green { background-color: var(--light-green); box-shadow: var(--glow-green); }
+
+/* Vehicles */
+.vehicle {
+  position: absolute;
+  border-radius: 4px;
+  z-index: 3;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+.vehicle.strobe {
+  animation: strobe-light 0.4s infinite;
+  z-index: 20; /* Emergency vehicles go above everything */
+}
+
+@keyframes strobe-light {
+  0% { box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0.8); }
+  50% { box-shadow: 0 0 20px 10px rgba(59, 130, 246, 0.8); }
+  100% { box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0.8); }
+}
+
+/* UI Elements */
+.panel-header {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.metric-card {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+}
+
+.button {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.button:hover {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.button.active {
+  background: #3b82f6;
+  color: white;
+}
+
+.mode-toggle {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 4px;
+  margin-top: 16px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+/* Animations */
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.5; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+.ring-glow {
+  position: relative;
+}
+
+.ring-glow::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: pulse-ring 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+}
